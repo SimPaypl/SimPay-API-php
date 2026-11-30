@@ -22,6 +22,9 @@ class HttpClientFactory implements HttpClientFactoryInterface
             [
                 'base_uri' => Configuration::API_BASE_URI,
                 RequestOptions::HEADERS => $this->configuration->getAuthHeader(),
+                // Without limits a stalled connection blocks the shop's checkout indefinitely.
+                RequestOptions::CONNECT_TIMEOUT => 10,
+                RequestOptions::TIMEOUT => 30,
             ],
         );
     }
