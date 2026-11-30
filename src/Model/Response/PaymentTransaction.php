@@ -9,7 +9,10 @@ class PaymentTransaction
     public string $id;
     public string $status;
     public PaymentTransactionAmount $amount;
-    public string $channel;
+    /**
+     * Null until the payer picks a payment channel.
+     */
+    public ?string $channel;
     public ?string $control;
     public ?string $description;
     public PaymentTransactionRedirect $redirects;
@@ -29,7 +32,7 @@ class PaymentTransaction
         string $id,
         string $status,
         PaymentTransactionAmount $amount,
-        string $channel,
+        ?string $channel,
         ?string $control,
         ?string $description,
         PaymentTransactionRedirect $redirects,
@@ -71,9 +74,9 @@ class PaymentTransaction
             $data['id'],
             $data['status'],
             PaymentTransactionAmount::createFromResponse($data['amount']),
-            $data['channel'],
-            $data['control'],
-            $data['description'],
+            $data['channel'] ?? null,
+            $data['control'] ?? null,
+            $data['description'] ?? null,
             PaymentTransactionRedirect::createFromResponse($data['redirect']),
             PaymentTransactionCustomer::createFromResponse($data['customer']),
             empty($data['billing']) ? null : PaymentTransactionAddress::createFromResponse($data['billing']),

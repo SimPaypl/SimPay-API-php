@@ -106,7 +106,7 @@ try {
         new Referer('https://example.com'),
         new Antifraud(
             $_SERVER['HTTP_USER_AGENT'] ?? '', // useragent — required when using DirectChannel
-            76561198000000000,                 // steamid — optional
+            '76561198000000000',               // steamid — optional
         ),
     );
     $payment = $paymentApi->paymentTransactionCreate($serviceId, $createPayment);

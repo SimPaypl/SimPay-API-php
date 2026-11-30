@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Simpay\Test;
 
+use Simpay\Model\Request\Antifraud;
 use Simpay\Model\Request\PaymentTransactionId;
 use Simpay\Model\Request\ServiceId;
 use Simpay\Model\Response\Pagination;
@@ -398,7 +399,41 @@ final class PaymentApiTest extends BaseTestCase
             ));
     }
 
-    private function mockSinglePaymentTransactionResponse(string $serviceId, string $transactionId): void
+    /**
+     * @test
+     */
+    public function should_return_pending_payment_transaction_without_channel(): void
+    {
+        //GIVEN the payer has not chosen a channel yet, so the API returns channel null
+        $serviceId = 'd151e4f9';
+        $transactionId = '5a9d5a7e-4c1d-4f5c-8a8d-ebc4a5d6e0e1';
+        $this->mockSinglePaymentTransactionResponse($serviceId, $transactionId, [
+            'status' => 'transaction_new',
+            'channel' => null,
+            'paid_at' => null,
+        ]);
+        $api = new PaymentApi($this->factory);
+
+        //WHEN
+        $response = $api->paymentGetTransaction(new ServiceId($serviceId), new PaymentTransactionId($transactionId));
+
+        //THEN
+        $this->assertNull($response->channel);
+        $this->assertNull($response->paidAt);
+    }
+
+    /**
+     * @test
+     */
+    public function should_send_steamid_as_string(): void
+    {
+        // The API validates antifraud.steamid as a string; an integer would be rejected with 422.
+        $this->assertSame('76561198000000000', (new Antifraud('UA', 76561198000000000))->toArray()['antifraud']['steamid']);
+        $this->assertSame('76561198000000000', (new Antifraud('UA', '76561198000000000'))->toArray()['antifraud']['steamid']);
+        $this->assertNull((new Antifraud('UA'))->toArray()['antifraud']['steamid']);
+    }
+
+    private function mockSinglePaymentTransactionResponse(string $serviceId, string $transactionId, array $override = []): void
     {
         $this->client->expects($this->once())
             ->method('request')
@@ -406,7 +441,7 @@ final class PaymentApiTest extends BaseTestCase
             ->willReturn($this->mockResponse(
                 [
                     'status' => 'success',
-                    'data' => [
+                    'data' => $override + [
                         'id' => '5a9d5a7e-4c1d-4f5c-8a8d-ebc4a5d6e0e1',
                         'status' => 'transaction_paid',
                         'amount' => [

@@ -15,7 +15,7 @@ Without these fields the API responds with `422 Unprocessable Entity: Error vali
 ### Properties
 
 - `$useragent` — buyer's `User-Agent` HTTP header (string, required for `directChannel`)
-- `$steamid` — buyer's STEAMID64 (integer, optional)
+- `$steamid` — buyer's STEAMID64 (string of digits or integer, optional; always sent as a string)
 - `$mcusername` — Minecraft nickname (string, optional)
 - `$mcid` — Minecraft player UUID (string, optional)
 
@@ -24,7 +24,7 @@ Without these fields the API responds with `422 Unprocessable Entity: Error vali
 ```php
 public function __construct(
     ?string $useragent = null,
-    ?int $steamid = null,
+    int|string|null $steamid = null,
     ?string $mcusername = null,
     ?string $mcid = null
 )

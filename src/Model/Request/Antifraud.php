@@ -7,18 +7,22 @@ namespace Simpay\Model\Request;
 class Antifraud implements RequestInterface
 {
     private ?string $useragent;
-    private ?int $steamid;
+    private ?string $steamid;
     private ?string $mcusername;
     private ?string $mcid;
 
+    /**
+     * @param int|string|null $steamid STEAMID64. The API requires it as a string of digits,
+     *                                 so integers are converted.
+     */
     public function __construct(
         ?string $useragent = null,
-        ?int $steamid = null,
+        $steamid = null,
         ?string $mcusername = null,
         ?string $mcid = null
     ) {
         $this->useragent = $useragent;
-        $this->steamid = $steamid;
+        $this->steamid = null === $steamid ? null : (string) $steamid;
         $this->mcusername = $mcusername;
         $this->mcid = $mcid;
     }
